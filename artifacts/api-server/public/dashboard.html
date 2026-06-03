@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenClaw — لوحة التحكم</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --primary: #ff6b6b;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --font: 'Segoe UI', system-ui, sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header .logo { font-size: 28px; }
+    header h1 { font-size: 20px; font-weight: 700; }
+    header .badge {
+      margin-right: auto;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #1f3d2a;
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 32px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 32px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h3 { font-size: 13px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card .value { font-size: 32px; font-weight: 700; }
+    .card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .card.green .value { color: var(--green); }
+    .card.blue .value { color: var(--accent); }
+    .card.red .value { color: var(--red); }
+    .card.yellow .value { color: var(--yellow); }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 24px; }
+    .panel-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .panel-header h2 { font-size: 15px; font-weight: 600; }
+    .panel-body { padding: 20px; }
+
+    .status-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .dot.red { background: var(--red); }
+    .dot.yellow { background: var(--yellow); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input, textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: var(--font);
+      resize: vertical;
+      direction: rtl;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+
+    .chat-area {
+      min-height: 320px;
+      max-height: 480px;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg { max-width: 75%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; word-break: break-word; }
+    .msg.user { background: var(--accent); color: #fff; align-self: flex-start; border-bottom-right-radius: 2px; }
+    .msg.assistant { background: var(--surface2); color: var(--text); align-self: flex-end; border-bottom-left-radius: 2px; }
+    .msg.system { background: transparent; color: var(--muted); font-size: 12px; align-self: center; font-style: italic; }
+
+    .input-row { display: flex; gap: 8px; }
+    .input-row input { flex: 1; }
+
+    .log-area {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      color: var(--muted);
+    }
+    .log-entry { padding: 2px 0; border-bottom: 1px solid #1c2128; }
+    .log-entry .ts { color: #484f58; margin-left: 8px; }
+    .log-entry.info .level { color: var(--accent); }
+    .log-entry.warn .level { color: var(--yellow); }
+    .log-entry.error .level { color: var(--red); }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .info-row { padding: 8px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 13px; }
+    .info-row:last-child { border-bottom: none; }
+    .info-row .key { color: var(--muted); }
+    .info-row .val { font-weight: 600; word-break: break-all; text-align: left; direction: ltr; }
+
+    .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .tab { padding: 10px 20px; cursor: pointer; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; transition: color 0.2s; }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    footer { text-align: center; padding: 24px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); margin-top: 32px; }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid transparent; border-top-color: currentColor; border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">🦞</span>
+  <h1>OpenClaw — لوحة التحكم</h1>
+  <span class="badge" id="header-status">● جاري التحميل...</span>
+</header>
+
+<div class="container">
+
+  <!-- Stats Cards -->
+  <div class="grid" id="stats-grid">
+    <div class="card green">
+      <h3>حالة البوت</h3>
+      <div class="value" id="stat-bot">—</div>
+      <div class="sub" id="stat-bot-user">—</div>
+    </div>
+    <div class="card blue">
+      <h3>رسائل مستقبلة</h3>
+      <div class="value" id="stat-recv">—</div>
+      <div class="sub">من تيليجرام</div>
+    </div>
+    <div class="card green">
+      <h3>رسائل مرسلة</h3>
+      <div class="value" id="stat-sent">—</div>
+      <div class="sub">ردود Claude</div>
+    </div>
+    <div class="card yellow">
+      <h3>جلسات نشطة</h3>
+      <div class="value" id="stat-sessions">—</div>
+      <div class="sub">محادثات جارية</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('chat')">💬 اختبار المحادثة</div>
+    <div class="tab" onclick="switchTab('status')">📊 حالة النظام</div>
+    <div class="tab" onclick="switchTab('config')">⚙️ الإعدادات</div>
+    <div class="tab" onclick="switchTab('logs')">📋 السجلات</div>
+  </div>
+
+  <!-- Chat Tab -->
+  <div id="tab-chat" class="tab-content active">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>🤖 اختبار Claude API مباشرة</h2>
+        <button class="btn btn-ghost" onclick="clearChat()">مسح المحادثة</button>
+      </div>
+      <div class="panel-body">
+        <div class="chat-area" id="chat-area">
+          <div class="msg system">مرحباً! يمكنك اختبار Claude API مباشرة من هنا.</div>
+        </div>
+        <div class="input-row">
+          <input type="text" id="chat-input" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter')sendChat()" />
+          <button class="btn btn-primary" onclick="sendChat()" id="send-btn">إرسال</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Tab -->
+  <div id="tab-status" class="tab-content">
+    <div class="panel">
+      <div class="panel-header"><h2>🤖 حالة بوت تيليجرام</h2></div>
+      <div class="panel-body">
+        <div class="status-row">
+          <div class="dot" id="bot-dot"></div>
+          <span id="bot-status-text">جاري التحقق...</span>
+        </div>
+        <div id="bot-info" class="info-grid" style="margin-top:16px;"></div>
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <button class="btn btn-success" onclick="controlBot('start')">تشغيل البوت</button>
+          <button class="btn btn-danger" onclick="controlBot('stop')">إيقاف البوت</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><h2>🧠 حالة Claude API</h2></div>
+      <div class="panel-body">
+        <div id="claude-info"></div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="testApi()">اختبار الاتصال بـ API</button>
+          <span id="api-test-result" style="margin-right:12px;font-size:13px;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Config Tab -->
+  <div id="tab-config" class="tab-content">
+    <div class="panel">
+      <div class="panel-header"><h2>⚙️ إعدادات النظام</h2></div>
+      <div class="panel-body">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div>
+            <label>رابط Claude API</label>
+            <input type="text" id="cfg-url" value="" readonly style="opacity:0.7" />
+          </div>
+          <div>
+            <label>الموديل المستخدم</label>
+            <input type="text" id="cfg-model" value="" readonly style="opacity:0.7" />
+          </div>
+          <div>
+            <label>Chat ID المسموح به</label>
+            <input type="text" id="cfg-chatid" value="" readonly style="opacity:0.7" />
+          </div>
+          <div>
+            <label>نظام الـ Prompt (اختياري)</label>
+            <textarea id="cfg-system" rows="4" placeholder="أنت مساعد ذكي مفيد..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logs Tab -->
+  <div id="tab-logs" class="tab-content">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>📋 سجل النشاط</h2>
+        <button class="btn btn-ghost" onclick="clearLogs()">مسح السجل</button>
+      </div>
+      <div class="panel-body">
+        <div class="log-area" id="log-area">
+          <div class="log-entry info"><span class="level">[INFO]</span> <span class="ts"></span> تم تحميل لوحة التحكم</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  🦞 OpenClaw — مساعد AI شخصي مدعوم بـ Claude | نسخة 2026 | MIT License
+</footer>
+
+<script>
+  const BASE = window.location.origin + '/api';
+  let chatSessionId = 'dashboard-' + Date.now();
+  let systemPrompt = '';
+
+  function log(level, msg) {
+    const area = document.getElementById('log-area');
+    const ts = new Date().toLocaleTimeString('ar');
+    const entry = document.createElement('div');
+    entry.className = `log-entry ${level}`;
+    entry.innerHTML = `<span class="level">[${level.toUpperCase()}]</span> <span class="ts">${ts}</span> ${msg}`;
+    area.appendChild(entry);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function clearLogs() {
+    document.getElementById('log-area').innerHTML = '';
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById(`tab-${name}`).classList.add('active');
+    event.target.classList.add('active');
+    if (name === 'status') loadStatus();
+    if (name === 'config') loadConfig();
+  }
+
+  async function loadStats() {
+    try {
+      const [botRes, chatRes] = await Promise.all([
+        fetch(`${BASE}/bot/status`),
+        fetch(`${BASE}/chat/stats`)
+      ]);
+      const bot = await botRes.json();
+      const chat = await chatRes.json();
+
+      document.getElementById('stat-bot').textContent = bot.isRunning ? '🟢 نشط' : '🔴 متوقف';
+      document.getElementById('stat-bot-user').textContent = bot.botUsername ? `@${bot.botUsername}` : '—';
+      document.getElementById('stat-recv').textContent = bot.messagesReceived ?? '0';
+      document.getElementById('stat-sent').textContent = bot.messagesSent ?? '0';
+      document.getElementById('stat-sessions').textContent = chat.activeSessions ?? '0';
+
+      const headerBadge = document.getElementById('header-status');
+      headerBadge.textContent = bot.isRunning ? '● نشط' : '● متوقف';
+      headerBadge.style.background = bot.isRunning ? '#1f3d2a' : '#3d1f1f';
+      headerBadge.style.color = bot.isRunning ? '#3fb950' : '#f85149';
+      headerBadge.style.borderColor = bot.isRunning ? '#3fb950' : '#f85149';
+    } catch (e) {
+      log('error', 'فشل تحميل الإحصائيات: ' + e.message);
+    }
+  }
+
+  async function loadStatus() {
+    try {
+      const [botRes, chatRes] = await Promise.all([
+        fetch(`${BASE}/bot/status`),
+        fetch(`${BASE}/chat/stats`)
+      ]);
+      const bot = await botRes.json();
+      const chat = await chatRes.json();
+
+      const dot = document.getElementById('bot-dot');
+      dot.className = 'dot ' + (bot.isRunning ? 'green' : 'red');
+      document.getElementById('bot-status-text').textContent = bot.isRunning ? 'البوت يعمل بشكل طبيعي' : 'البوت متوقف';
+
+      document.getElementById('bot-info').innerHTML = `
+        <div>
+          <div class="info-row"><span class="key">اسم المستخدم</span><span class="val">${bot.botUsername ? '@' + bot.botUsername : '—'}</span></div>
+          <div class="info-row"><span class="key">رسائل مستقبلة</span><span class="val">${bot.messagesReceived}</span></div>
+          <div class="info-row"><span class="key">رسائل مرسلة</span><span class="val">${bot.messagesSent}</span></div>
+          <div class="info-row"><span class="key">أخطاء</span><span class="val">${bot.errors}</span></div>
+        </div>
+        <div>
+          <div class="info-row"><span class="key">Chat ID المسموح</span><span class="val">${bot.allowedChatId}</span></div>
+          <div class="info-row"><span class="key">وقت البدء</span><span class="val">${bot.startTime ? new Date(bot.startTime).toLocaleString('ar') : '—'}</span></div>
+          <div class="info-row"><span class="key">جلسات نشطة</span><span class="val">${chat.activeSessions}</span></div>
+        </div>
+      `;
+
+      document.getElementById('claude-info').innerHTML = `
+        <div class="info-row"><span class="key">الموديل</span><span class="val">${chat.model}</span></div>
+        <div class="info-row"><span class="key">رابط API</span><span class="val">${chat.apiUrl}</span></div>
+        <div class="info-row"><span class="key">الجلسات النشطة</span><span class="val">${chat.activeSessions}</span></div>
+      `;
+    } catch (e) {
+      log('error', 'فشل تحميل الحالة: ' + e.message);
+    }
+  }
+
+  async function loadConfig() {
+    try {
+      const res = await fetch(`${BASE}/chat/stats`);
+      const data = await res.json();
+      document.getElementById('cfg-url').value = data.apiUrl || '';
+      document.getElementById('cfg-model').value = data.model || '';
+      const botRes = await fetch(`${BASE}/bot/status`);
+      const bot = await botRes.json();
+      document.getElementById('cfg-chatid').value = bot.allowedChatId || '';
+    } catch (e) {}
+  }
+
+  async function controlBot(action) {
+    try {
+      const res = await fetch(`${BASE}/bot/${action}`, { method: 'POST' });
+      const data = await res.json();
+      log('info', `Bot ${action}: ${data.message}`);
+      setTimeout(loadStats, 1500);
+    } catch (e) {
+      log('error', `فشل ${action} البوت: ` + e.message);
+    }
+  }
+
+  async function testApi() {
+    const el = document.getElementById('api-test-result');
+    el.innerHTML = '<span class="spinner"></span> جاري الاختبار...';
+    try {
+      const res = await fetch(`${BASE}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'ping', sessionId: 'test-ping' })
+      });
+      const data = await res.json();
+      if (data.success) {
+        el.innerHTML = '✅ الاتصال ناجح';
+        el.style.color = '#3fb950';
+        log('info', 'اختبار API ناجح');
+        await fetch(`${BASE}/chat/test-ping`, { method: 'DELETE' });
+      } else {
+        throw new Error(data.error || 'Unknown error');
+      }
+    } catch (e) {
+      el.innerHTML = '❌ فشل الاتصال: ' + e.message;
+      el.style.color = '#f85149';
+      log('error', 'فشل اختبار API: ' + e.message);
+    }
+  }
+
+  function appendMsg(role, content) {
+    const area = document.getElementById('chat-area');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.textContent = content;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  async function sendChat() {
+    const input = document.getElementById('chat-input');
+    const btn = document.getElementById('send-btn');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    systemPrompt = document.getElementById('cfg-system')?.value?.trim() || '';
+    input.value = '';
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+
+    appendMsg('user', msg);
+    log('info', 'إرسال رسالة: ' + msg.slice(0, 50));
+
+    try {
+      const body = { message: msg, sessionId: chatSessionId };
+      if (systemPrompt) body.systemPrompt = systemPrompt;
+
+      const res = await fetch(`${BASE}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        appendMsg('assistant', data.content);
+        log('info', 'رد مستقبل من Claude');
+      } else {
+        appendMsg('assistant', '❌ خطأ: ' + (data.error || 'فشل الاتصال'));
+        log('error', 'خطأ من API: ' + data.error);
+      }
+    } catch (e) {
+      appendMsg('assistant', '❌ خطأ في الشبكة: ' + e.message);
+      log('error', 'خطأ شبكة: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'إرسال';
+    }
+  }
+
+  async function clearChat() {
+    await fetch(`${BASE}/chat/${chatSessionId}`, { method: 'DELETE' }).catch(() => {});
+    chatSessionId = 'dashboard-' + Date.now();
+    document.getElementById('chat-area').innerHTML = '<div class="msg system">تم مسح المحادثة. ابدأ محادثة جديدة!</div>';
+    log('info', 'تم مسح سجل المحادثة');
+  }
+
+  loadStats();
+  setInterval(loadStats, 10000);
+  log('info', 'تم تحميل لوحة التحكم بنجاح');
+</script>
+</body>
+</html>

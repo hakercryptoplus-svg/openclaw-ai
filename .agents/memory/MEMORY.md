@@ -1,0 +1,1 @@
+- [OpenClaw dashboard path fix](openclaw-path.md) — after esbuild bundling, use `process.cwd()` not `import.meta.url` for sendFile paths

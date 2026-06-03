@@ -18,3 +18,22 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[[ports]]
+localPort = 8080
+externalPort = 80
+
+[[ports]]
+localPort = 8081
+externalPort = 8081
+
+[userenv]
+
+[userenv.shared]
+TELEGRAM_BOT_TOKEN = "8631702273:AAGyEEUraaDNA0g9i8bwC-YwRMuE8zbDrUc"
+TELEGRAM_ALLOWED_CHAT_ID = "7281928709"
+LLM_API_URL = "https://llm.atxp.ai/v1/chat/completions"
+LLM_API_KEY = "https://accounts.atxp.ai?connection_token=DZfJFUvJ1XW0Lod3jcWgk&account_id=atxp_acct_07itlbxeZjMtuq3UfPaBj"
+LLM_MODEL = "claude-opus-4-8"
+OPENCLAW_HOME = "/home/runner/workspace/.openclaw"
+NODE_ENV = "production"
